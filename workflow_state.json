@@ -1,0 +1,16 @@
+{
+  "agents": [
+    {
+      "name": "Stock Analysis Agent",
+      "agent_id": "698bba5a43f032105a61b3d9",
+      "type": "single",
+      "provider": "perplexity",
+      "model": "sonar-reasoning-pro",
+      "has_schedule": true,
+      "schedule_id": "698bba6bebe6fd87d1dcc0e5",
+      "cron_expression": "0 7 * * *",
+      "timezone": "America/New_York",
+      "tools": ["GMAIL_SEND_EMAIL"]
+    }
+  ]
+}

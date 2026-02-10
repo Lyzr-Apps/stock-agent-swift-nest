@@ -1,0 +1,47 @@
+{
+  "agent_name": "Stock Analysis Agent",
+  "agent_id": "698bba5a43f032105a61b3d9",
+  "agent_purpose": "stock market analysis and portfolio briefing",
+  "description": "Analyzes stock portfolio and sends morning briefing email",
+  "response_schema": {
+    "status": "string (success|error)",
+    "result": {
+      "response": "string",
+      "action_taken": "string (optional)",
+      "data": "object (optional, any structured data)",
+      "suggestions": [
+        "string (optional)"
+      ]
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string (ISO)"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "response": "I've completed the task you requested",
+      "action_taken": "Processed the input and generated output",
+      "data": {
+        "key": "value"
+      },
+      "suggestions": [
+        "You might also want to try X"
+      ]
+    },
+    "metadata": {
+      "agent_name": "Stock Analysis Agent",
+      "timestamp": "2025-01-15T10:30:00Z"
+    }
+  },
+  "is_actual_tested": false,
+  "test_timestamp": "2026-02-10T23:10:36.705015",
+  "test_message_used": "Hello, provide a sample response",
+  "raw_test_response": "litellm.BadRequestError: LLM Provider NOT provided. Pass in the LLM provider you are trying to call. You passed model=sonar-reasoning-pro\n Pass model as E.g. For 'Huggingface' inference endpoints pass in `completion(model='huggingface/starcoder',..)` Learn more: https://docs.litellm.ai/docs/providers",
+  "test_error": "Response not valid JSON: Expecting value: line 1 column 1 (char 0)",
+  "actual_test_response": {
+    "raw_text": "### Morning Briefing Report\n\n**Date:** [Insert Current Date]\n\n---\n\n#### PORTFOLIO SUMMARY\n- **Total Estimated Value Change:** [Calculate based on latest prices]\n- **Overall Sentiment:** [Bullish/Bearish/Neutral depending on analysis]\n\n---\n\n#### MARKET OVERVIEW\n- **S&P 500:** [Insert current index value, daily change]\n- **NASDAQ:** [Insert current index value, daily change]\n- **DOW:** [Insert current index value, daily change]\n- **Pre-Market Trends:** [Provide insights on futures and overall market sentiment]\n\n---\n\n### INDIVIDUAL STOCK ANALYSIS\n\n**1. Apple Inc. (AAPL)**\n- **Current Price:** [Insert current price]\n- **Daily Change:** [Insert daily percentage change]\n- **Volume:** [Insert current volume]\n- **Market Cap:** [Insert market capitalization]\n- **52-Week High/Low:** [Insert 52-week high and low]\n\n**Technical Analysis:**\n- **Price Trends:**\n  - Daily: [Insert trend]\n  - Weekly: [Insert trend]\n  - Monthly: [Insert trend]\n- **Moving Averages:**\n  - SMA 20: [Insert value]\n  - SMA 50: [Insert value]\n  - SMA 200: [Insert value]\n- **RSI:** [Insert RSI value] \u2014 [Overbought/Oversold status]\n- **MACD Signals:** [Describe MACD performance]\n- **Support & Resistance Levels:** [Insert levels]\n- **Volume Analysis:** [Describe observed volume behavior]\n\n**Fundamental Analysis:**\n- **P/E Ratio:** [Insert current P/E and sector average]\n- **Earnings Per Share (EPS):** [Insert recent EPS]\n- **Revenue Growth:** [Insert percentage and trends]\n- **Dividend Yield:** [Insert if applicable]\n- **Recent News/Analyst Ratings:** [Summarize key news]\n\n---\n\n**2. Alphabet Inc. (GOOGL)**\n- **Current Price:** [Insert current price]\n- **Daily Change:** [Insert daily percentage change]\n- **Volume:** [Insert current volume]\n- **Market Cap:** [Insert market capitalization]\n- **52-Week High/Low:** [Insert 52-week high and low]\n\n**Technical Analysis:**\n- **Price Trends:**\n  - Daily: [Insert trend]\n  - Weekly: [Insert trend]\n  - Monthly: [Insert trend]\n- **Moving Averages:**\n  - SMA 20: [Insert value]\n  - SMA 50: [Insert value]\n  - SMA 200: [Insert value]\n- **RSI:** [Insert RSI value] \u2014 [Overbought/Oversold status]\n- **MACD Signals:** [Describe MACD performance]\n- **Support & Resistance Levels:** [Insert levels]\n- **Volume Analysis:** [Describe observed volume behavior]\n\n**Fundamental Analysis:**\n- **P/E Ratio:** [Insert current P/E and sector average]\n- **Earnings Per Share (EPS):** [Insert recent EPS]\n- **Revenue Growth:** [Insert percentage and trends]\n- **Dividend Yield:** [Insert if applicable]\n- **Recent News/Analyst Ratings:** [Summarize key news]\n\n---\n\n**3. Microsoft Corporation (MSFT)**\n- **Current Price:** [Insert current price]\n- **Daily Change:** [Insert daily percentage change]\n- **Volume:** [Insert current volume]\n- **Market Cap:** [Insert market capitalization]\n- **52-Week High/Low:** [Insert 52-week high and low]\n\n**Technical Analysis:**\n- **Price Trends:**\n  - Daily: [Insert trend]\n  - Weekly: [Insert trend]\n  - Monthly: [Insert trend]\n- **Moving Averages:**\n  - SMA 20: [Insert value]\n  - SMA 50: [Insert value]\n  - SMA 200: [Insert value]\n- **RSI:** [Insert RSI value] \u2014 [Overbought/Oversold status]\n- **MACD Signals:** [Describe MACD performance]\n- **Support & Resistance Levels:** [Insert levels]\n- **Volume Analysis:** [Describe observed volume behavior]\n\n**Fundamental Analysis:**\n- **P/E Ratio:** [Insert current P/E and sector average]\n- **Earnings Per Share (EPS):** [Insert recent EPS]\n- **Revenue Growth:** [Insert percentage and trends]\n- **Dividend Yield:** [Insert if applicable]\n- **Recent News/Analyst Ratings:** [Summarize key news]\n\n---\n\n### KEY ALERTS\n- **Significant Price Movements:** [Highlight any major shifts]\n- **Earnings Dates:** [List upcoming earnings releases]\n- **Analyst Upgrades/Downgrades:** [Summarize any significant changes]\n\n---\n\n### RECOMMENDATIONS\n- **AAPL:** [Recommendation - Hold/Buy/Sell with reasoning]\n- **GOOGL:** [Recommendation - Hold/Buy/Sell with reasoning]\n- **MSFT:** [Recommendation - Hold/Buy/Sell with reasoning]\n\n---\n\n**Disclaimer:** This report is for informational purposes only and should not be construed as financial advice. Always conduct your own research before making investment decisions.\n\n[End of Report]\n\n---\n\nPlease replace placeholders with current market data and analyses as required."
+  },
+  "test_passed": false
+}
