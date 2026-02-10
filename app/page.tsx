@@ -125,63 +125,122 @@ interface AnalysisEntry {
 
 function renderMarkdown(text: string): string {
   if (!text) return ''
-  let html = text
-    // Escape HTML entities
+
+  // Clean up the text first
+  let cleaned = text.trim()
+
+  // Escape HTML entities
+  cleaned = cleaned
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
 
-  // Headings (process from h4 down to h1)
-  html = html.replace(/^#### (.+)$/gm, '<h4 class="text-sm font-semibold mt-4 mb-1 text-[hsl(220,20%,25%)]">$1</h4>')
-  html = html.replace(/^### (.+)$/gm, '<h3 class="text-base font-semibold mt-5 mb-2 text-[hsl(220,20%,15%)]">$1</h3>')
-  html = html.replace(/^## (.+)$/gm, '<h2 class="text-lg font-semibold mt-6 mb-2 text-[hsl(220,20%,15%)]">$1</h2>')
-  html = html.replace(/^# (.+)$/gm, '<h1 class="text-xl font-bold mt-6 mb-3 text-[hsl(220,20%,15%)]">$1</h1>')
+  // Split into lines for processing
+  const lines = cleaned.split('\n')
+  const outputLines: string[] = []
+  let inList = false
+  let listItems: string[] = []
 
-  // Bold and italic
-  html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong class="font-semibold"><em>$1</em></strong>')
-  html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold">$1</strong>')
-  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>')
-
-  // Inline code
-  html = html.replace(/`([^`]+)`/g, '<code class="bg-[hsl(220,10%,92%)] text-[hsl(220,20%,30%)] px-1.5 py-0.5 rounded text-xs font-mono">$1</code>')
-
-  // Horizontal rules
-  html = html.replace(/^---+$/gm, '<hr class="my-4 border-[hsl(220,15%,88%)]" />')
-
-  // Unordered lists
-  html = html.replace(/^(\s*)[-*] (.+)$/gm, (_, indent, content) => {
-    const level = indent.length > 0 ? 'ml-4' : ''
-    return `<li class="flex items-start gap-2 py-0.5 ${level}"><span class="mt-2 h-1 w-1 rounded-full bg-[hsl(220,75%,50%)] shrink-0"></span><span>${content}</span></li>`
-  })
-
-  // Wrap consecutive <li> in <ul>
-  html = html.replace(/((?:<li[^>]*>.*<\/li>\n?)+)/g, '<ul class="my-2 space-y-0.5 text-sm">$1</ul>')
-
-  // Ordered lists
-  html = html.replace(/^(\d+)\. (.+)$/gm, '<li class="flex items-start gap-2 py-0.5"><span class="font-semibold text-[hsl(220,75%,50%)] shrink-0">$1.</span><span>$2</span></li>')
-
-  // Paragraphs: wrap remaining plain text lines
-  const lines = html.split('\n')
-  const processed: string[] = []
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (
-      trimmed === '' ||
-      trimmed.startsWith('<h') ||
-      trimmed.startsWith('<ul') ||
-      trimmed.startsWith('<li') ||
-      trimmed.startsWith('</') ||
-      trimmed.startsWith('<hr') ||
-      trimmed.startsWith('<p')
-    ) {
-      processed.push(line)
-    } else {
-      processed.push(`<p class="my-1 text-sm leading-relaxed">${trimmed}</p>`)
+  const flushList = () => {
+    if (listItems.length > 0) {
+      outputLines.push('<ul class="my-3 space-y-1 text-sm">')
+      for (const item of listItems) {
+        outputLines.push(item)
+      }
+      outputLines.push('</ul>')
+      listItems = []
     }
+    inList = false
   }
-  html = processed.join('\n')
 
-  return html
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    const trimmed = line.trim()
+
+    // Empty line
+    if (trimmed === '') {
+      flushList()
+      continue
+    }
+
+    // Horizontal rule
+    if (/^-{3,}$/.test(trimmed)) {
+      flushList()
+      outputLines.push('<hr class="my-5 border-[hsl(220,15%,88%)]" />')
+      continue
+    }
+
+    // Headings
+    const h4Match = trimmed.match(/^#{4}\s+(.+)$/)
+    if (h4Match) {
+      flushList()
+      outputLines.push(`<h4 class="text-sm font-semibold mt-5 mb-2 text-[hsl(220,20%,25%)] tracking-tight">${applyInline(h4Match[1])}</h4>`)
+      continue
+    }
+    const h3Match = trimmed.match(/^#{3}\s+(.+)$/)
+    if (h3Match) {
+      flushList()
+      outputLines.push(`<h3 class="text-base font-semibold mt-6 mb-2 text-[hsl(220,20%,15%)] tracking-tight">${applyInline(h3Match[1])}</h3>`)
+      continue
+    }
+    const h2Match = trimmed.match(/^#{2}\s+(.+)$/)
+    if (h2Match) {
+      flushList()
+      outputLines.push(`<h2 class="text-lg font-semibold mt-7 mb-3 text-[hsl(220,20%,15%)] tracking-tight border-b border-[hsl(220,15%,90%)] pb-2">${applyInline(h2Match[1])}</h2>`)
+      continue
+    }
+    const h1Match = trimmed.match(/^#{1}\s+(.+)$/)
+    if (h1Match) {
+      flushList()
+      outputLines.push(`<h1 class="text-xl font-bold mt-7 mb-3 text-[hsl(220,20%,15%)] tracking-tight border-b border-[hsl(220,15%,88%)] pb-2">${applyInline(h1Match[1])}</h1>`)
+      continue
+    }
+
+    // Unordered list items
+    const ulMatch = trimmed.match(/^[-*]\s+(.+)$/)
+    if (ulMatch) {
+      inList = true
+      const content = applyInline(ulMatch[1])
+      // Check for indented sub-items
+      const indent = line.search(/\S/)
+      const indentClass = indent > 1 ? 'ml-5' : ''
+      listItems.push(`<li class="flex items-start gap-2 py-0.5 ${indentClass}"><span class="mt-[7px] h-1.5 w-1.5 rounded-full bg-[hsl(220,75%,50%)] shrink-0 opacity-60"></span><span class="leading-relaxed">${content}</span></li>`)
+      continue
+    }
+
+    // Ordered list items
+    const olMatch = trimmed.match(/^(\d+)\.\s+(.+)$/)
+    if (olMatch) {
+      inList = true
+      const num = olMatch[1]
+      const content = applyInline(olMatch[2])
+      listItems.push(`<li class="flex items-start gap-2 py-0.5"><span class="font-semibold text-[hsl(220,75%,50%)] shrink-0 min-w-[1.25rem] text-right">${num}.</span><span class="leading-relaxed">${content}</span></li>`)
+      continue
+    }
+
+    // Regular paragraph
+    flushList()
+    outputLines.push(`<p class="my-2 text-sm leading-relaxed text-[hsl(220,20%,30%)]">${applyInline(trimmed)}</p>`)
+  }
+
+  // Flush any remaining list
+  flushList()
+
+  return outputLines.join('\n')
+}
+
+/** Apply inline markdown formatting (bold, italic, code, links) */
+function applyInline(text: string): string {
+  let result = text
+  // Bold + italic
+  result = result.replace(/\*\*\*(.+?)\*\*\*/g, '<strong class="font-semibold"><em>$1</em></strong>')
+  // Bold
+  result = result.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-[hsl(220,20%,15%)]">$1</strong>')
+  // Italic
+  result = result.replace(/\*(.+?)\*/g, '<em class="italic">$1</em>')
+  // Inline code
+  result = result.replace(/`([^`]+)`/g, '<code class="bg-[hsl(220,10%,92%)] text-[hsl(220,20%,30%)] px-1.5 py-0.5 rounded text-xs font-mono">$1</code>')
+  return result
 }
 
 function formatDate(dateStr: string): string {
@@ -241,34 +300,67 @@ function lsSet(key: string, value: unknown): void {
 function extractReportText(result: AIAgentResponse): string {
   let reportText = ''
 
-  // Try raw_response first (often contains markdown directly)
-  if (result.raw_response && typeof result.raw_response === 'string') {
-    reportText = result.raw_response
+  // 1. Try the normalized response result fields first (most reliable)
+  if (result.response?.result) {
+    const r = result.response.result
+    if (typeof r === 'string') {
+      reportText = r
+    } else if (r.raw_text && typeof r.raw_text === 'string') {
+      reportText = r.raw_text
+    } else if (r.text && typeof r.text === 'string') {
+      reportText = r.text
+    } else if (r.message && typeof r.message === 'string') {
+      reportText = r.message
+    } else if (r.answer && typeof r.answer === 'string') {
+      reportText = r.answer
+    } else if (r.content && typeof r.content === 'string') {
+      reportText = r.content
+    }
   }
 
-  // Try extractText helper
+  // 2. Try extractText helper
   if (!reportText && result.response) {
     reportText = extractText(result.response)
   }
 
-  // Try result object fields
-  if (!reportText && result.response?.result) {
-    if (typeof result.response.result === 'string') {
-      reportText = result.response.result
-    } else if (result.response.result.text) {
-      reportText = result.response.result.text
-    } else if (result.response.result.message) {
-      reportText = result.response.result.message
-    } else if (result.response.result.answer) {
-      reportText = result.response.result.answer
+  // 3. Try response.message
+  if (!reportText && result.response?.message) {
+    reportText = result.response.message
+  }
+
+  // 4. Try raw_response — parse it if it's a JSON string containing raw_text
+  if (!reportText && result.raw_response && typeof result.raw_response === 'string') {
+    const raw = result.raw_response.trim()
+    // If raw_response looks like JSON, try to extract raw_text from it
+    if (raw.startsWith('{') || raw.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(raw)
+        if (parsed?.raw_text && typeof parsed.raw_text === 'string') {
+          reportText = parsed.raw_text
+        } else if (parsed?.response && typeof parsed.response === 'string') {
+          reportText = parsed.response
+        } else if (parsed?.text && typeof parsed.text === 'string') {
+          reportText = parsed.text
+        } else if (parsed?.message && typeof parsed.message === 'string') {
+          reportText = parsed.message
+        } else if (typeof parsed === 'string') {
+          reportText = parsed
+        }
+      } catch {
+        // Not valid JSON — use raw_response as-is if it looks like markdown
+        if (raw.includes('#') || raw.includes('**') || raw.includes('- ')) {
+          reportText = raw
+        }
+      }
     } else {
-      reportText = JSON.stringify(result.response.result, null, 2)
+      // Plain text raw_response
+      reportText = raw
     }
   }
 
-  // Fallback to message
-  if (!reportText && result.response?.message) {
-    reportText = result.response.message
+  // 5. Last resort: stringify the result object
+  if (!reportText && result.response?.result && typeof result.response.result === 'object') {
+    reportText = JSON.stringify(result.response.result, null, 2)
   }
 
   return reportText
